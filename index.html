@@ -100,7 +100,7 @@ header p{margin:0;color:var(--soft);font-size:15px}
 .ledger tr:last-child td{border-top:2px solid var(--ink);font-weight:800}
 .big{font-family:"Patrick Hand",cursive;font-size:clamp(44px,9vw,72px);line-height:1}
 .recap{columns:2 260px;padding-left:1.2em}.recap li{break-inside:avoid;margin-bottom:6px}
-@media(max-width:600px){.kinds{grid-template-columns:1fr}}
+@media(max-width:600px){.kinds{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:380px){.kinds{grid-template-columns:1fr}}
 </style>
 <main class="box panel" id="panel" aria-live="polite"></main>
 
@@ -111,7 +111,13 @@ header p{margin:0;color:var(--soft);font-size:15px}
 const KINDS={
   coffee:{label:"Coffee cart",noun:"coffee cart",cust:120,ppc:20,name:"Daily Grind"},
   repair:{label:"Phone repair shop",noun:"repair shop",cust:40,ppc:60,name:"Fix-It Fast"},
-  tees:{label:"Custom T-shirt shop",noun:"T-shirt shop",cust:70,ppc:35,name:"Print Club"}
+  tees:{label:"Custom T-shirt shop",noun:"T-shirt shop",cust:70,ppc:35,name:"Print Club"},
+  truck:{label:"Food truck",noun:"food truck",cust:100,ppc:24,name:"Rolling Bites"},
+  salon:{label:"Hair salon",noun:"salon",cust:50,ppc:48,name:"Fresh Cuts"},
+  lawn:{label:"Lawn care service",noun:"lawn care service",cust:30,ppc:80,name:"Green Edge Lawns"},
+  bakery:{label:"Bakery",noun:"bakery",cust:110,ppc:22,name:"Sweet Rise Bakery"},
+  groom:{label:"Dog grooming",noun:"grooming shop",cust:45,ppc:54,name:"Pampered Paws"},
+  gym:{label:"Fitness studio",noun:"fitness studio",cust:60,ppc:40,name:"Peak Fitness"}
 };
 const pct=(p)=>({cust:p});
 const ROUNDS=[
@@ -122,8 +128,8 @@ const ROUNDS=[
   why:"An MVP is a cheap experiment. It tells you what customers want before you bet everything.",
   scene:"Opening day is coming. How do you launch your {noun}?",
   ch:[
-   {t:"Full launch: custom signs, full menu of products, big opening party ($3,000)",fx:{cash:-3000,cust:15,rep:5},m:"Lots of buzz, but you spent heavily before knowing what customers actually wanted."},
-   {t:"MVP: a small menu for two weeks and ask every customer for feedback ($800)",fx:{cash:-800,cust:10,rep:8,ppc:10},m:"Feedback showed which items sell. You dropped the losers, and your profit per customer went up."},
+   {t:"Full launch: custom signs, every product or service you can think of, big opening party ($3,000)",fx:{cash:-3000,cust:15,rep:5},m:"Lots of buzz, but you spent heavily before knowing what customers actually wanted."},
+   {t:"MVP: offer just a few products or services for two weeks and ask every customer for feedback ($800)",fx:{cash:-800,cust:10,rep:8,ppc:10},m:"Feedback showed what customers actually buy. You dropped what didn't sell, and your profit per customer went up."},
    {t:"Skip testing and spend $1,500 on online ads",fx:{cash:-1500,cust:5,rep:-3},m:"Ads brought people in once, but the offer didn't match what they wanted, so few came back."}]},
  {topic:"Accounting",title:"The balance sheet always balances",
   card:"Assets = Liabilities + Equity. Everything a business owns (assets) was paid for either with money it owes (liabilities) or with money the owners put in (equity).",
