@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch to Startup</title>
+<meta name="claude:search" content="An educational business simulation game where the player runs a small startup for eight quarters, for anyone learning how a business works. Each quarter teaches one business school concept (entrepreneurship, accounting, finance, marketing, operations, negotiation, leadership, strategy) with a concept card, a quiz question and a decision that changes cash, customers, reputation and morale. Styled like a hand-drawn sketchnote notebook with a doodled storefront. Ends with a business valuation score and grade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful classroom notebook, clear and encouraging
+   IDEA: a sketchnote notebook page, like the book's hand-drawn notes
+   PICTURE: a doodled storefront that fills with customers as the business grows
+   COLOUR and TYPE: white paper, black ink, highlighter yellow, blue pen; Patrick Hand + Nunito
+   LAYOUT: stats strip, storefront picture, then the current quarter's card below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171c);--paper:light-dark(#ffffff,#1d2027);--ink:light-dark(#1b1b1b,#ecebe6);--soft:light-dark(#5b5b5b,#a9a9a4);--line:light-dark(#d8e3f5,#2a3140);--hi:#ffe14d;--hiInk:#1b1b1b;--pen:light-dark(#1f5fd6,#7fb0ff);--good:light-dark(#11875a,#5fd39f);--bad:light-dark(#c8341f,#ff8a78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;background-image:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px)}
+h1,h2,h3,.hand{font-family:"Patrick Hand","Comic Sans MS",cursive;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 48px}
+.box{background:var(--paper);border:2.5px solid var(--ink);border-radius:14px 18px 12px 20px/18px 12px 20px 14px;box-shadow:4px 5px 0 var(--ink)}
+button{font:700 16px/1.2 Nunito,system-ui,sans-serif;min-height:44px;padding:10px 16px;border:2.5px solid var(--ink);border-radius:12px 16px 10px 14px;background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink);text-align:left}
+button:hover{background:light-dark(#fff7c2,#2b2a1c)}button:focus-visible,input:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+button:disabled{cursor:default;opacity:.55;box-shadow:none}
+.mark{background:linear-gradient(transparent 55%,var(--hi) 55%);color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-bottom:14px}
+header h1{font-size:clamp(34px,6vw,50px)}
+header p{margin:0;color:var(--soft);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stat{padding:8px 10px}
+.stat b{display:block;font-family:"Patrick Hand",cursive;font-weight:400;font-size:26px;white-space:nowrap}
+.stat span{font-size:13px;color:var(--soft)}
+.meter{height:8px;border:1.5px solid var(--ink);border-radius:6px;margin-top:4px;overflow:hidden}.meter i{display:block;height:100%;background:var(--pen);transition:width .5s}
+@media(max-width:760px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<header>
+  <h1>Sketch to <span class="mark">Startup</span></h1>
+  <p>Learn how a business works, one decision at a time. Inspired by <i>The Visual MBA</i></p>
+</header>
+<div class="stats" id="stats" hidden></div>
+
+<style>
+.scene{padding:6px;margin-bottom:18px}
+.scene svg{display:block;width:100%;height:auto;max-height:300px}
+.scene svg .ink{stroke:var(--ink);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.scene svg .fillp{fill:var(--paper)}.scene svg .hi{fill:var(--hi)}.scene svg .pen{fill:var(--pen)}
+.scene svg text{fill:var(--ink);font-family:"Patrick Hand",cursive}
+.walk{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
+</style>
+<div class="box scene">
+<svg viewBox="0 0 800 280" role="img" aria-label="Doodle of your storefront and its customers">
+  <defs>
+    <g id="person"><circle cx="0" cy="-58" r="10" class="ink"/><path class="ink" d="M0-48V-18M0-40l-14 12M0-40l14 12M0-18l-11 22M0-18l11 22"/></g>
+  </defs>
+  <path class="ink" d="M10 262 Q400 256 790 262"/>
+  <rect x="250" y="70" width="300" height="190" class="fillp"/>
+  <path class="ink" d="M252 260V72h296v188"/>
+  <path class="hi" d="M232 72h336l-18 44H250z"/>
+  <path class="ink" d="M232 72h336l-18 44H250zM288 72l-6 44M344 72l-3 44M400 72v44M456 72l3 44M512 72l6 44"/>
+  <rect x="286" y="20" width="228" height="44" rx="8" class="fillp"/>
+  <rect x="286" y="20" width="228" height="44" rx="8" class="ink"/>
+  <text id="sign" x="400" y="51" text-anchor="middle" font-size="26">Your business</text>
+  <rect x="276" y="140" width="120" height="80" class="ink"/><path class="ink" d="M336 140v80M276 180h120"/>
+  <rect x="430" y="140" width="80" height="120" class="ink"/><circle cx="496" cy="202" r="4" class="pen"/>
+  <g id="stars"></g>
+  <g id="crowd"></g>
+  <text id="sceneNote" x="400" y="276" text-anchor="middle" font-size="0"></text>
+</svg>
+</div>
+
+<style>
+.panel{padding:clamp(18px,3vw,30px)}
+.tag{display:inline-block;font-family:"Patrick Hand",cursive;font-size:20px;background:var(--hi);color:var(--hiInk);padding:2px 12px;border-radius:8px 12px 6px 10px;transform:rotate(-1.5deg);margin-bottom:10px}
+.panel h2{font-size:clamp(30px,4.5vw,40px);margin-bottom:10px}
+.panel p{max-width:68ch}
+.note{border-left:4px solid var(--pen);padding:6px 0 6px 14px;margin:14px 0;font-size:17px}
+.opts{display:grid;gap:10px;margin:14px 0}
+.opts button{width:100%}
+.opts button.right{border-color:var(--good);box-shadow:3px 3px 0 var(--good)}.opts button.wrong{border-color:var(--bad);box-shadow:3px 3px 0 var(--bad)}
+.feedback{font-weight:700;margin:8px 0}.feedback.ok{color:var(--good)}.feedback.no{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:2px solid var(--ink);border-radius:20px;padding:3px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+.chip.up{color:var(--good);border-color:var(--good)}.chip.down{color:var(--bad);border-color:var(--bad)}
+.go{background:var(--ink);color:var(--bg);text-align:center}.go:hover{background:var(--pen);color:#fff}
+.field{display:grid;gap:6px;margin:14px 0}
+.field input{font:16px Nunito,system-ui,sans-serif;min-height:44px;padding:8px 12px;border:2.5px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);max-width:420px}
+.kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kinds button[aria-pressed=true]{background:var(--hi);color:var(--hiInk)}
+.rules{padding-left:1.2em}.rules li{margin:4px 0}
+.ledger{font-variant-numeric:tabular-nums;border-collapse:collapse;margin:10px 0;min-width:260px}
+.ledger td{padding:3px 10px 3px 0}.ledger td:last-child{text-align:right;white-space:nowrap}
+.ledger tr:last-child td{border-top:2px solid var(--ink);font-weight:800}
+.big{font-family:"Patrick Hand",cursive;font-size:clamp(44px,9vw,72px);line-height:1}
+.recap{columns:2 260px;padding-left:1.2em}.recap li{break-inside:avoid;margin-bottom:6px}
+@media(max-width:600px){.kinds{grid-template-columns:1fr}}
+</style>
+<main class="box panel" id="panel" aria-live="polite"></main>
+
+</div>
+
+<script>
+{
+const KINDS={
+  coffee:{label:"Coffee cart",noun:"coffee cart",cust:120,ppc:20,name:"Daily Grind"},
+  repair:{label:"Phone repair shop",noun:"repair shop",cust:40,ppc:60,name:"Fix-It Fast"},
+  tees:{label:"Custom T-shirt shop",noun:"T-shirt shop",cust:70,ppc:35,name:"Print Club"}
+};
+const pct=(p)=>({cust:p});
+const ROUNDS=[
+ {topic:"Entrepreneurship",title:"Start with a problem, not a product",
+  card:"Successful founders begin with a problem real people have. Before spending big, they build a minimum viable product (MVP): the smallest version that proves customers want it. Then they learn and adjust.",
+  q:"What is the main purpose of a minimum viable product (MVP)?",
+  a:["Test demand while spending as little time and money as possible","Launch with every feature so customers are impressed","Avoid talking to customers until the product is perfect","Get a patent before selling anything"],c:0,
+  why:"An MVP is a cheap experiment. It tells you what customers want before you bet everything.",
+  scene:"Opening day is coming. How do you launch your {noun}?",
+  ch:[
+   {t:"Full launch: custom signs, full menu of products, big opening party ($3,000)",fx:{cash:-3000,cust:15,rep:5},m:"Lots of buzz, but you spent heavily before knowing what customers actually wanted."},
+   {t:"MVP: a small menu for two weeks and ask every customer for feedback ($800)",fx:{cash:-800,cust:10,rep:8,ppc:10},m:"Feedback showed which items sell. You dropped the losers, and your profit per customer went up."},
+   {t:"Skip testing and spend $1,500 on online ads",fx:{cash:-1500,cust:5,rep:-3},m:"Ads brought people in once, but the offer didn't match what they wanted, so few came back."}]},
+ {topic:"Accounting",title:"The balance sheet always balances",
+  card:"Assets = Liabilities + Equity. Everything a business owns (assets) was paid for either with money it owes (liabilities) or with money the owners put in (equity).",
+  q:"Your business has $10,000 in assets and $4,000 in liabilities. What is the owner's equity?",
+  a:["$14,000","$6,000","$4,000","$2,500"],c:1,
+  why:"Equity = Assets − Liabilities, so $10,000 − $4,000 = $6,000.",
+  scene:"You need a $4,000 machine to work faster. How do you pay for it?",
+  ch:[
+   {t:"Pay cash from the bank account",fx:{cash:-4000,ppc:15},m:"Cash turned into equipment, so total assets didn't change and you have no debt. But your cash cushion is thin now."},
+   {t:"Take a bank loan (payments of $350 a quarter)",fx:{fixed:350,ppc:15},m:"Assets and liabilities both went up by $4,000. The loan payments now add to every quarter's costs."},
+   {t:"Lease a cheaper model ($250 a quarter)",fx:{fixed:250,ppc:8},m:"Low cost up front, but the cheaper model helps less, and you never own it."}]},
+ {topic:"Finance",title:"A dollar today beats a dollar tomorrow",
+  card:"Money you have now can be invested to earn more, so it is worth more than the same amount later (the time value of money). To compare investments, ask how fast each one pays you back and what it returns.",
+  q:"An upgrade costs $2,000 and saves you $500 every quarter. What is the payback period?",
+  a:["2 quarters","4 quarters","8 quarters","10 quarters"],c:1,
+  why:"$2,000 ÷ $500 per quarter = 4 quarters. After that, the savings are pure profit.",
+  scene:"You have some spare cash. What do you do with it?",
+  ch:[
+   {t:"Energy-saving upgrade: $2,000 now, saves $500 every quarter",fx:{cash:-2000,fixed:-500},m:"It pays for itself in 4 quarters. Every quarter after that, the savings are extra profit."},
+   {t:"Keep it in a savings account",fx:{cash:80},m:"Safe, but the interest is tiny. Your money is barely growing."},
+   {t:"Put $2,000 into a risky stock tip from a friend",risky:true}]},
+ {topic:"Marketing",title:"Pick who you serve",
+  card:"Marketing starts with choosing a target customer, then shaping the 4 Ps for that person: Product, Price, Place and Promotion. A message aimed at everyone usually connects with no one.",
+  q:"Which of these is NOT one of the 4 Ps of marketing?",
+  a:["Price","Place","Profit","Promotion"],c:2,
+  why:"The 4 Ps are Product, Price, Place and Promotion. Profit is the result, not one of the levers.",
+  scene:"Sales have gone flat. Where do you put your marketing effort?",
+  ch:[
+   {t:"20% off everything for everyone",fx:{cust:15,ppc:-18},m:"More customers came in, but each one earns you less, so profit barely moved."},
+   {t:"Pick one group to serve, like busy working parents, and shape everything for them: quick service, bundle prices, evening hours, ads where they look ($1,000)",fx:{cash:-1000,cust:22,rep:5},m:"A clear target made every P work together. Those customers felt understood and told their friends."},
+   {t:"Loyalty card: buy 9, get the 10th free",fx:{cust:10,ppc:-4,rep:6},m:"Regulars came back more often. A small cost for steady repeat business."}]},
+ {topic:"Operations",title:"Find the bottleneck",
+  card:"A process can only move as fast as its slowest step, the bottleneck. Speeding up any other step does not increase how many customers you can serve.",
+  q:"Taking an order takes 1 minute, making it takes 4 minutes, and payment takes 1 minute. Where should you add help to serve more customers?",
+  a:["Taking orders","Making the order","Payment","Add help to every step equally"],c:1,
+  why:"Making the order is the slowest step, so it limits everything else. Fix the bottleneck first.",
+  scene:"Lines are getting long at busy times. What do you change?",
+  ch:[
+   {t:"Hire a second person for the slowest step ($600 a quarter)",fx:{fixed:600,cust:20,morale:5},m:"You doubled capacity at the bottleneck. Lines shrank and the team was less stressed."},
+   {t:"Buy a faster card reader for checkout ($1,200)",fx:{cash:-1200,cust:2},m:"Checkout was never the slow part, so the line barely changed."},
+   {t:"Skip the cleaning and safety checklist to go faster",fx:{cust:8,rep:-16,morale:-6},m:"It was faster for a week, until a bad review about cleanliness spread. Cutting corners is an ethics problem, not just an operations one."}]},
+ {topic:"Negotiation",title:"Know your walk-away option",
+  card:"Before you negotiate, know your BATNA: your Best Alternative To a Negotiated Agreement. The better your backup option, the stronger your position at the table.",
+  q:"What does BATNA stand for?",
+  a:["Best Alternative To a Negotiated Agreement","Basic Agreement That Needs Approval","Buyer And Trader Negotiation Act","Best Average Target for New Accounts"],c:0,
+  why:"Your BATNA is what you'll do if the deal falls apart. Knowing it keeps you from accepting a bad deal.",
+  scene:"Your main supplier says prices are going up 20%. What do you do?",
+  ch:[
+   {t:"Accept the increase",fx:{ppc:-12},m:"No conflict, but your profit on every sale shrank."},
+   {t:"Get quotes from two other suppliers first, then negotiate",fx:{ppc:-2,rep:2},m:"With a real alternative in hand, you got the supplier down to a 3% increase."},
+   {t:"Threaten to leave, even though you have no backup",bluff:true}]},
+ {topic:"Leadership",title:"Motivation is more than money",
+  card:"Pay keeps people from being unhappy, but it rarely keeps them engaged. Freedom to make decisions, chances to build skills and recognition for good work are what keep people going.",
+  q:"Which is an example of intrinsic motivation?",
+  a:["A cash bonus for hitting a goal","Enjoying getting better at a skill","Fear of being fired","Earning commission on sales"],c:1,
+  why:"Intrinsic motivation comes from the work itself, like growth and pride. The others are outside rewards or pressure.",
+  scene:"Your team is burned out after a busy season. What do you do?",
+  ch:[
+   {t:"Give everyone a one-time $1,500 bonus",fx:{cash:-1500,morale:10},m:"Appreciated! But the boost faded once the money was spent."},
+   {t:"Let staff plan their own shifts, cross-train them and recognize wins every week ($400)",fx:{cash:-400,morale:22,rep:4},m:"People felt trusted and were growing. Morale jumped, and customers noticed the better service."},
+   {t:"Tell them to push through",fx:{morale:-22,cust:-6},m:"Two people quit, and service got worse."}]},
+ {topic:"Strategy",title:"Be cheaper or be different",
+  card:"A lasting edge comes from one of two places: being the low-cost option, or offering something different that customers will pay more for. A business stuck in the middle wins at neither.",
+  q:"Which of these is a differentiation strategy?",
+  a:["Always having the lowest price in town","Copying whatever competitors do","Offering something unique that customers will pay more for","Cutting every possible cost"],c:2,
+  why:"Differentiation means being different in a way customers value enough to pay for.",
+  scene:"A national chain opens right across the street. How do you respond?",
+  ch:[
+   {t:"Price war: undercut them on everything",fx:{ppc:-25,cust:5},m:"A big chain can lose money longer than you can. Your margins took a beating."},
+   {t:"Differentiate: local, personal and custom items they can't copy ($1,000)",fx:{cash:-1000,ppc:15,rep:8,cust:5},m:"Customers who want something special stayed loyal and paid more for it."},
+   {t:"Do nothing and hope it works out",fx:{cust:-15},m:"Some customers drifted to the new shop and didn't come back."}]}
+];
+
+let S, kindKey="coffee";
+const $=(id)=>document.getElementById(id);
+const panel=$("panel");
+const money=(n)=>(n<0?"−$":"$")+Math.abs(Math.round(n)).toLocaleString("en-US");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=(s)=>String(s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const best=()=>{try{return +localStorage.getItem("sts-best")||0}catch(e){return 0}};
+const saveBest=(v)=>{try{if(v>best())localStorage.setItem("sts-best",v)}catch(e){}};
+
+function newGame(name,kind){
+  const k=KINDS[kind];
+  S={name,kind,noun:k.noun,cash:5000,cust:k.cust,ppc:k.ppc,fixed:2000,rep:50,morale:60,round:0,quiz:0,over:false,startCust:k.cust,log:[]};
+}
+function profit(){return Math.round(S.cust*S.ppc-S.fixed)}
+function value(){return Math.max(0,Math.round(S.cash+Math.max(0,profit())*3+S.rep*30+S.morale*20+S.quiz*250))}
+
+function renderStats(){
+  const st=$("stats");st.hidden=false;
+  const m=(v)=>`<div class="meter"><i style="width:${v}%"></i></div>`;
+  st.innerHTML=[
+    ["Quarter",`${Math.min(S.round+1,8)}/8`],["Cash",money(S.cash)],["Customers",S.cust.toLocaleString("en-US")],
+    ["Reputation",S.rep+m(S.rep)],["Team morale",S.morale+m(S.morale)],["Quiz",`${S.quiz}/8`]
+  ].map(([l,v])=>`<div class="box stat"><span>${l}</span><b>${v}</b></div>`).join("");
+  drawScene();
+}
+function drawScene(){
+  $("sign").textContent=S?S.name:"Your business";
+  const n=S?clamp(Math.round(S.cust/S.startCust*3),0,10):3;
+  const spots=[60,110,160,210,590,640,690,740,30,770];
+  $("crowd").innerHTML=spots.slice(0,n).map((x,i)=>`<use href="#person" x="${x}" y="258" class="walk" style="animation-delay:${i*.15}s"/>`).join("");
+  const stars=S?clamp(Math.round(S.rep/20),0,5):3;
+  $("stars").innerHTML=Array.from({length:5},(_,i)=>`<path transform="translate(${600+i*34} 42) scale(1.1)" d="M0-12l3.5 7.5 8 1-6 5.5 1.6 8L0 6l-7.1 4 1.6-8-6-5.5 8-1z" class="${i<stars?'hi':'fillp'}" stroke="currentColor" style="stroke:var(--ink);stroke-width:2"/>`).join("");
+}
+
+function startScreen(){
+  $("stats").hidden=true;S=null;drawScene();
+  const b=best();
+  panel.innerHTML=`
+    <span class="tag">How to play</span>
+    <h2>Run your own business for two years and learn how business works</h2>
+    <ol class="rules">
+      <li>You start with <b>$5,000</b>. The game lasts <b>8 quarters</b>, and each quarter teaches one key business idea. No business background needed.</li>
+      <li>Read the concept note, then answer the quiz question. Each correct answer adds to your final score.</li>
+      <li>Make a decision for your business. Every choice changes your cash, customers, reputation or team morale.</li>
+      <li>At the end of each quarter you earn profit: customers × profit per customer, minus your fixed costs.</li>
+      <li>If your cash drops below $0, you go bankrupt and the game ends.</li>
+      <li><b>Your score is your business value</b>: cash, future profits, reputation, morale and quiz points.</li>
+    </ol>
+    <div class="field"><label for="bname"><b>Name your business</b></label>
+      <input id="bname" maxlength="18" value="${esc(KINDS[kindKey].name)}" autocomplete="off"></div>
+    <p style="margin:0 0 8px"><b>Pick your business type</b></p>
+    <div class="kinds">${Object.entries(KINDS).map(([k,v])=>`<button data-kind="${k}" aria-pressed="${k===kindKey}"><b>${v.label}</b><br><small>${v.cust} customers · ${money(v.ppc)} profit each per quarter</small></button>`).join("")}</div>
+    <p>${b?`Your best score so far: <b>${money(b)}</b>`:""}</p>
+    <button class="go" id="startBtn">Open for business →</button>`;
+  panel.querySelectorAll("[data-kind]").forEach((btn)=>btn.onclick=()=>{
+    const inp=$("bname");const wasDefault=Object.values(KINDS).some((v)=>v.name===inp.value);
+    kindKey=btn.dataset.kind;
+    panel.querySelectorAll("[data-kind]").forEach((x)=>x.setAttribute("aria-pressed",x===btn));
+    if(wasDefault)inp.value=KINDS[kindKey].name;
+  });
+  $("startBtn").onclick=()=>{newGame(($("bname").value.trim()||KINDS[kindKey].name).slice(0,18),kindKey);renderStats();learn();};
+}
+
+function learn(){
+  const r=ROUNDS[S.round];
+  panel.innerHTML=`
+    <span class="tag">Quarter ${S.round+1}: ${r.topic}</span>
+    <h2>${r.title}</h2>
+    <p class="note">${r.card}</p>
+    <p><b>Quick check:</b> ${r.q}</p>
+    <div class="opts" id="quiz">${r.a.map((t,i)=>`<button data-i="${i}">${t}</button>`).join("")}</div>
+    <div id="qfb"></div>`;
+  panel.querySelectorAll("#quiz button").forEach((b)=>b.onclick=()=>{
+    const i=+b.dataset.i,ok=i===r.c;if(ok)S.quiz++;
+    panel.querySelectorAll("#quiz button").forEach((x,j)=>{x.disabled=true;if(j===r.c)x.classList.add("right");else if(j===i)x.classList.add("wrong")});
+    $("qfb").innerHTML=`<p class="feedback ${ok?"ok":"no"}">${ok?"Correct! +$250 to your final score.":"Not quite."} ${r.why}</p><button class="go" id="toDecide">Now make your decision →</button>`;
+    renderStats();$("toDecide").onclick=decide;$("toDecide").focus();
+  });
+}
+
+function decide(){
+  const r=ROUNDS[S.round];
+  panel.innerHTML=`
+    <span class="tag">Quarter ${S.round+1}: ${r.topic}</span>
+    <h2>${r.scene.replace("{noun}",esc(S.noun))}</h2>
+    <p style="color:var(--soft)">Think about the concept you just learned.</p>
+    <div class="opts">${r.ch.map((c,i)=>`<button data-i="${i}">${c.t}</button>`).join("")}</div>`;
+  panel.querySelectorAll(".opts button").forEach((b)=>b.onclick=()=>apply(r.ch[+b.dataset.i]));
+}
+
+function apply(c){
+  let fx=c.fx,m=c.m;
+  if(c.risky){const win=Math.random()<.3;fx=win?{cash:3000}:{cash:-2000};
+    m=win?"Lucky! It doubled and then some. But a 70% chance of losing it all was a gamble, not an investment.":"The stock crashed and the $2,000 is gone. High risk with no research is gambling, not investing."}
+  if(c.bluff){const win=Math.random()<.4;fx=win?{ppc:0}:{ppc:-20,cust:-5};
+    m=win?"The supplier blinked and kept the old price. You got lucky: without a real BATNA, that was a bluff.":"The supplier called your bluff. With nowhere else to go, you paid the full increase and ran short on stock for a week."}
+  const before={cash:S.cash,cust:S.cust,rep:S.rep,morale:S.morale,ppc:S.ppc,fixed:S.fixed};
+  S.cash+=fx.cash||0;
+  S.cust=Math.max(0,Math.round(S.cust*(1+(fx.cust||0)/100)));
+  S.ppc=Math.max(1,S.ppc*(1+(fx.ppc||0)/100));
+  S.fixed=Math.max(500,S.fixed+(fx.fixed||0));
+  S.rep=clamp(S.rep+(fx.rep||0),0,100);S.morale=clamp(S.morale+(fx.morale||0),0,100);
+  // reputation and morale grow or shrink the customer base over the quarter
+  S.cust=Math.max(0,Math.round(S.cust*(1+(S.rep-50)/250+(S.morale-50)/500)));
+  const rev=Math.round(S.cust*S.ppc),p=rev-S.fixed;S.cash+=p;
+  const ch=[["Cash",S.cash-before.cash,money],["Customers",S.cust-before.cust,(v)=>v.toLocaleString("en-US")],["Reputation",S.rep-before.rep,String],["Morale",S.morale-before.morale,String],["Profit per customer",S.ppc-before.ppc,money],["Fixed costs",S.fixed-before.fixed,money,true]]
+    .filter(([,d])=>Math.round(d)!==0).map(([l,d,f,inv])=>`<span class="chip ${(d>0)!==!!inv?"up":"down"}">${l} ${d>0?"+":""}${f(d)}</span>`).join("");
+  S.log.push(ROUNDS[S.round].topic);
+  S.round++;
+  if(S.cash<0)S.over=true;
+  renderStats();
+  panel.innerHTML=`
+    <span class="tag">End of quarter ${S.round}</span>
+    <h2>What happened</h2>
+    <p class="note">${m}</p>
+    <div class="chips">${ch}</div>
+    <table class="ledger"><tr><td>Revenue (${S.cust.toLocaleString("en-US")} customers × ${money(S.ppc)})</td><td>${money(rev)}</td></tr>
+    <tr><td>Fixed costs (rent, wages, payments)</td><td>−${money(S.fixed)}</td></tr>
+    <tr><td>Quarterly profit</td><td>${money(p)}</td></tr></table>
+    <button class="go" id="next">${S.over?"See what went wrong →":S.round>=8?"See your final results →":"Next quarter →"}</button>`;
+  $("next").onclick=()=>(S.over||S.round>=8)?finish():learn();$("next").focus();
+}
+
+function finish(){
+  const v=S.over?0:value();saveBest(v);
+  const grade=S.over?["Bankrupt","Your cash ran out. Every business needs a cash cushion, even a profitable one."]:
+    v>=30000?["Unicorn founder","You used the concepts like a pro. Investors are calling."]:
+    v>=20000?["Solid business","A healthy, growing business with room to sharpen a few decisions."]:
+    v>=12000?["Survivor","You made it two years. A few choices cost you value. Try again?"]:
+    ["Struggling","You're still open, but barely. Review the concept notes and try another strategy."];
+  panel.innerHTML=`
+    <span class="tag">${S.over?"Game over":"Two years later"}</span>
+    <h2>${esc(S.name)}: ${grade[0]}</h2>
+    <p class="big">${money(v)}</p>
+    <p>${grade[1]}</p>
+    ${S.over?"":`<table class="ledger">
+      <tr><td>Cash in the bank</td><td>${money(S.cash)}</td></tr>
+      <tr><td>Future profits (3 × ${money(Math.max(0,profit()))})</td><td>${money(Math.max(0,profit())*3)}</td></tr>
+      <tr><td>Reputation (${S.rep} × $30)</td><td>${money(S.rep*30)}</td></tr>
+      <tr><td>Team morale (${S.morale} × $20)</td><td>${money(S.morale*20)}</td></tr>
+      <tr><td>Quiz knowledge (${S.quiz}/8 × $250)</td><td>${money(S.quiz*250)}</td></tr>
+      <tr><td>Business value (your score)</td><td>${money(v)}</td></tr></table>`}
+    <p><b>Concepts you used:</b></p>
+    <ul class="recap">${ROUNDS.slice(0,S.round).map((r)=>`<li><b>${r.topic}:</b> ${r.title}</li>`).join("")}</ul>
+    <p>Best score on this device: <b>${money(best())}</b></p>
+    <button class="go" id="again">Play again →</button>`;
+  $("again").onclick=startScreen;
+}
+
+startScreen();
+}
+</script>
+</body>
+</html>
