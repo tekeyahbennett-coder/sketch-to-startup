@@ -38,6 +38,7 @@ header p{margin:0;color:var(--soft);font-size:15px}
 .stat{padding:8px 10px}
 .stat b{display:block;font-family:"Patrick Hand",cursive;font-weight:400;font-size:26px;white-space:nowrap}
 .stat span{font-size:13px;color:var(--soft)}
+.stat small{font:700 14px Nunito,system-ui,sans-serif;color:var(--good)}
 .meter{height:8px;border:1.5px solid var(--ink);border-radius:6px;margin-top:4px;overflow:hidden}.meter i{display:block;height:100%;background:var(--pen);transition:width .5s}
 @media(max-width:760px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
@@ -224,7 +225,7 @@ function renderStats(){
   const m=(v)=>`<div class="meter"><i style="width:${v}%"></i></div>`;
   st.innerHTML=[
     ["Quarter",`${Math.min(S.round+1,8)}/8`],["Cash",money(S.cash)],["Customers",S.cust.toLocaleString("en-US")],
-    ["Reputation",S.rep+m(S.rep)],["Team morale",S.morale+m(S.morale)],["Quiz",`${S.quiz}/8`]
+    ["Reputation",S.rep+m(S.rep)],["Team morale",S.morale+m(S.morale)],["Quiz",`${S.quiz}/8 <small>(+${money(S.quiz*250)})</small>`]
   ].map(([l,v])=>`<div class="box stat"><span>${l}</span><b>${v}</b></div>`).join("");
   drawScene();
 }
@@ -245,7 +246,7 @@ function startScreen(){
     <h2>Run your own business for two years and learn how business works</h2>
     <ol class="rules">
       <li>You start with <b>$5,000</b>. The game lasts <b>8 quarters</b>, and each quarter teaches one key business idea. No business background needed.</li>
-      <li>Read the concept note, then answer the quiz question. Each correct answer adds to your final score.</li>
+      <li>Read the concept note, then answer the quiz question. Each correct answer earns a $250 bonus (added to your final score at the end, not your cash).</li>
       <li>Make a decision for your business. Every choice changes your cash, customers, reputation or team morale.</li>
       <li>At the end of each quarter you earn profit: customers × profit per customer, minus your fixed costs.</li>
       <li>If your cash drops below $0, you go bankrupt and the game ends.</li>
@@ -278,7 +279,7 @@ function learn(){
   panel.querySelectorAll("#quiz button").forEach((b)=>b.onclick=()=>{
     const i=+b.dataset.i,ok=i===r.c;if(ok)S.quiz++;
     panel.querySelectorAll("#quiz button").forEach((x,j)=>{x.disabled=true;if(j===r.c)x.classList.add("right");else if(j===i)x.classList.add("wrong")});
-    $("qfb").innerHTML=`<p class="feedback ${ok?"ok":"no"}">${ok?"Correct! +$250 to your final score.":"Not quite."} ${r.why}</p><button class="go" id="toDecide">Now make your decision →</button>`;
+    $("qfb").innerHTML=`<p class="feedback ${ok?"ok":"no"}">${ok?"Correct! +$250 quiz bonus (added to your final score at the end, not your cash).":"Not quite."} ${r.why}</p><button class="go" id="toDecide">Now make your decision →</button>`;
     renderStats();$("toDecide").onclick=decide;$("toDecide").focus();
   });
 }
