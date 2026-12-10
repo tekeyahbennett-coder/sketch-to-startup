@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sketch to Startup</title>
-<meta name="claude:search" content="An educational business simulation game where the player runs a small startup for eight quarters, for anyone learning how a business works. Each quarter teaches one business school concept (entrepreneurship, accounting, finance, marketing, operations, negotiation, leadership, strategy) with a concept card, a quiz question and a decision that changes cash, customers, reputation and morale. Styled like a hand-drawn sketchnote notebook with a doodled storefront. Ends with a business valuation score and grade.">
+<title>Sketch to Startup v2</title>
+<meta name="claude:search" content="An educational business simulation game where the player runs a small startup for eight quarters, for anyone learning how a business works. Each quarter teaches one business school concept (entrepreneurship, accounting, finance, marketing, operations, negotiation, leadership, strategy) with a concept card, a quiz question and a decision that changes cash, customers, reputation and morale. Styled like a hand-drawn sketchnote notebook with a doodled storefront. Ends with a business valuation score and grade. Version 2 adds kids and adults question levels, random questions each game, business-specific scenarios and a choice of starting money.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -34,6 +34,7 @@ button:disabled{cursor:default;opacity:.55;box-shadow:none}
 header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-bottom:14px}
 header h1{font-size:clamp(34px,6vw,50px)}
 header p{margin:0;color:var(--soft);font-size:15px}
+.stats[hidden]{display:none}
 .stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .stat{padding:8px 10px}
 .stat b{display:block;font-family:"Patrick Hand",cursive;font-weight:400;font-size:26px;white-space:nowrap}
@@ -44,7 +45,7 @@ header p{margin:0;color:var(--soft);font-size:15px}
 </style>
 <header>
   <h1>Sketch to <span class="mark">Startup</span></h1>
-  <p>Learn how a business works, one decision at a time. Inspired by <i>The Visual MBA</i></p>
+  <p>Version 2 · Learn how a business works, one decision at a time. Inspired by <i>The Visual MBA</i></p>
 </header>
 <div class="stats" id="stats" hidden></div>
 
@@ -68,6 +69,7 @@ header p{margin:0;color:var(--soft);font-size:15px}
   <rect x="286" y="20" width="228" height="44" rx="8" class="ink"/>
   <text id="sign" x="400" y="51" text-anchor="middle" font-size="26">Your business</text>
   <g id="stars"></g>
+  <text x="668" y="80" text-anchor="middle" font-size="17">Reputation</text>
   <g id="crowd"></g>
   <g id="prop"></g>
 </svg>
@@ -91,6 +93,7 @@ header p{margin:0;color:var(--soft);font-size:15px}
 .field input{font:16px Nunito,system-ui,sans-serif;min-height:44px;padding:8px 12px;border:2.5px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);max-width:420px}
 .kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .kinds button[aria-pressed=true]{background:var(--hi);color:var(--hiInk)}
+.pick{margin:16px 0 8px}.kinds.two{grid-template-columns:repeat(2,minmax(0,1fr))}.note.deep{border-left-color:var(--hi);font-size:16px}
 .rules{padding-left:1.2em}.rules li{margin:4px 0}
 .ledger{font-variant-numeric:tabular-nums;border-collapse:collapse;margin:10px 0;min-width:260px}
 .ledger td{padding:3px 10px 3px 0}.ledger td:last-child{text-align:right;white-space:nowrap}
@@ -106,16 +109,18 @@ header p{margin:0;color:var(--soft);font-size:15px}
 <script>
 {
 const KINDS={
-  coffee:{label:"Coffee shop",noun:"coffee shop",cust:120,ppc:20,name:"Daily Grind"},
-  repair:{label:"Phone repair shop",noun:"repair shop",cust:40,ppc:60,name:"Fix-It Fast"},
-  tees:{label:"Custom T-shirt shop",noun:"T-shirt shop",cust:70,ppc:35,name:"Print Club"},
-  truck:{label:"Food truck",noun:"food truck",cust:100,ppc:24,name:"Rolling Bites"},
-  salon:{label:"Hair salon",noun:"salon",cust:50,ppc:48,name:"Fresh Cuts"},
-  lawn:{label:"Lawn care service",noun:"lawn care service",cust:30,ppc:80,name:"Green Edge Lawns"},
-  bakery:{label:"Bakery",noun:"bakery",cust:110,ppc:22,name:"Sweet Rise Bakery"},
-  groom:{label:"Dog grooming",noun:"grooming shop",cust:45,ppc:54,name:"Pampered Paws"},
-  gym:{label:"Fitness studio",noun:"fitness studio",cust:60,ppc:40,name:"Peak Fitness"}
+  coffee:{label:"Coffee shop",noun:"coffee shop",cust:120,ppc:20,name:"Daily Grind",offer:"drinks",st:["taking the order","making the drink","taking payment"],busy:"Lines are out the door during the morning rush.",equip:"espresso machine",supply:"coffee bean",rival:"A national coffee chain",tm:[2, 5, 1],segment:"remote workers who need a place to work"},
+  repair:{label:"Phone repair shop",noun:"repair shop",cust:40,ppc:60,name:"Fix-It Fast",offer:"repair services",st:["checking in the phone","doing the repair","testing and checkout"],busy:"Customers are waiting days to get their phones back.",equip:"repair station",supply:"replacement parts",rival:"A big-box electronics store with a repair counter",tm:[10, 20, 5],segment:"local businesses with company phones"},
+  tees:{label:"Custom T-shirt shop",noun:"T-shirt shop",cust:70,ppc:35,name:"Print Club",offer:"designs",st:["taking the order","printing the shirts","packing and shipping"],busy:"Orders are piling up and shipping dates keep slipping.",equip:"heat press",supply:"blank shirt",rival:"A national print-on-demand website",tm:[2, 6, 3],segment:"school clubs and sports teams"},
+  truck:{label:"Food truck",noun:"food truck",cust:100,ppc:24,name:"Rolling Bites",offer:"dishes",st:["taking the order","cooking the food","handing it out the window"],busy:"The lunch line is so long that people are walking away.",equip:"grill and fryer",supply:"ingredient",rival:"A fast-food chain",tm:[1, 4, 2],segment:"office workers on their lunch break"},
+  salon:{label:"Hair salon",noun:"salon",cust:50,ppc:48,name:"Fresh Cuts",offer:"styling services",st:["checking clients in","cutting and styling","checkout and rebooking"],busy:"Clients are waiting weeks for an appointment.",equip:"set of styling chairs and dryers",supply:"hair product",rival:"A discount salon chain",tm:[5, 30, 10],segment:"busy professionals"},
+  lawn:{label:"Lawn care service",noun:"lawn care service",cust:30,ppc:80,name:"Green Edge Lawns",offer:"lawn care packages",st:["driving to the job","mowing and edging","sending the invoice"],busy:"New customers are waiting weeks for their first mow.",equip:"commercial mower",supply:"fuel",rival:"A national lawn care franchise",tm:[15, 30, 10],segment:"busy homeowners"},
+  bakery:{label:"Bakery",noun:"bakery",cust:110,ppc:22,name:"Sweet Rise Bakery",offer:"baked goods",st:["taking the order","baking","boxing and checkout"],busy:"You sell out before noon and customers leave empty-handed.",equip:"convection oven",supply:"flour and butter",rival:"A supermarket bakery",tm:[1, 6, 2],segment:"families planning parties"},
+  groom:{label:"Dog grooming",noun:"grooming shop",cust:45,ppc:54,name:"Pampered Paws",offer:"grooming packages",st:["checking pets in","bathing and grooming","checkout and pickup"],busy:"Pet owners are waiting two weeks for an appointment.",equip:"grooming tub and table",supply:"pet shampoo",rival:"A pet store chain with a grooming counter",tm:[10, 60, 5],segment:"owners of large dog breeds"},
+  gym:{label:"Fitness studio",noun:"fitness studio",cust:60,ppc:40,name:"Peak Fitness",offer:"training sessions",st:["checking members in","the personal training session","booking the next session"],busy:"Personal training is booked solid and people are being turned away.",equip:"set of workout equipment",supply:"equipment maintenance",rival:"A 24-hour gym chain",tm:[5, 30, 10],segment:"beginners over 40"}
 };
+const LEVELS={kids:{label:"Kids",note:"Simple ideas and easy math"},adults:{label:"Adults",note:"Real business math and terms"}};
+const CASH={2500:{label:"Bootstrapped",mult:1.25,note:"Hard start · score ×1.25"},5000:{label:"Standard",mult:1,note:"Normal start · score ×1"},10000:{label:"Funded",mult:0.8,note:"Easy start · score ×0.8"}};
 const pct=(p)=>({cust:p});
 const ICON={
   coffee:`<path class="ink" d="M-20-10h34v16a14 14 0 0 1-14 14h-6a14 14 0 0 1-14-14zM14-4h5a7 7 0 0 1 0 14h-7M-10-18q5-5 0-10M2-18q5-5 0-10M-26 22h46"/>`,
@@ -154,29 +159,47 @@ const CLOSED=`<g transform="rotate(-8 400 170)"><rect x="320" y="148" width="160
 const ROUNDS=[
  {topic:"Entrepreneurship",title:"Start with a problem, not a product",
   card:"Successful founders begin with a problem real people have. Before spending big, they build a minimum viable product (MVP): the smallest version that proves customers want it. Then they learn and adjust.",
-  q:"What is the main purpose of a minimum viable product (MVP)?",
-  a:["Test demand while spending as little time and money as possible","Launch with every feature so customers are impressed","Avoid talking to customers until the product is perfect","Get a patent before selling anything"],c:0,
-  why:"An MVP is a cheap experiment. It tells you what customers want before you bet everything.",
+  adv:"Founders track validated learning: evidence from what customers actually do and pay for, not just what they say.",
+  kids:[
+   {q:"What is the main purpose of a minimum viable product (MVP)?",a:["Test demand while spending as little time and money as possible","Launch with every feature so customers are impressed","Avoid talking to customers until the product is perfect","Get a patent before selling anything"],why:"An MVP is a cheap experiment. It tells you what customers want before you bet everything."},
+   {q:"Before opening, what is the best way to find out if people want your {offer}?",a:["Ask possible customers and test a small version first","Ask only your family","Guess and hope for the best","Copy a big company exactly"],why:"Real customers trying a small version gives you honest answers before you spend a lot."},
+   {q:"A business idea is strongest when it...",a:["Solves a real problem people have","Uses the most expensive equipment","Is kept secret from customers","Has the longest name"],why:"Customers pay to solve problems. A real problem means real demand."}],
+  adults:[
+   {q:"You pre-sell 40 of your {offer} before buying any equipment. What are you mainly testing?",a:["Validated demand: whether customers will actually pay","Brand awareness","Supplier reliability","Your tax liability"],why:"Pre-sales prove people will pay, which is stronger evidence than surveys or likes."},
+   {q:"Which metric best shows whether early customers truly value your product?",a:["Repeat purchase (retention) rate","Number of social media followers","Size of your opening budget","Number of products you offer"],why:"Customers who come back and pay again are the clearest sign of real value."},
+   {q:"In a startup, a pivot means...",a:["Changing strategy based on what you learned while keeping the vision","Shutting the business down permanently","Raising prices every quarter","Replacing the founder"],why:"A pivot is a deliberate course correction driven by evidence."}],
   scene:"Opening day is coming. How do you launch your {noun}?",
   ch:[
-   {t:"Full launch: custom signs, every product or service you can think of, big opening party ($3,000)",fx:{cash:-3000,cust:15,rep:5},m:"Lots of buzz, but you spent heavily before knowing what customers actually wanted."},
-   {t:"MVP: offer just a few products or services for two weeks and ask every customer for feedback ($800)",fx:{cash:-800,cust:10,rep:8,ppc:10},m:"Feedback showed what customers actually buy. You dropped what didn't sell, and your profit per customer went up."},
+   {t:"Full launch: custom signs, a big lineup of {offer} and an opening party ($3,000)",fx:{cash:-3000,cust:15,rep:5},m:"Lots of buzz, but you spent heavily before knowing what customers actually wanted."},
+   {t:"MVP: offer just a few {offer} for two weeks and ask every customer for feedback ($800)",fx:{cash:-800,cust:10,rep:8,ppc:10},m:"Feedback showed which {offer} customers actually buy. You dropped what didn't sell, and your profit per customer went up."},
    {t:"Skip testing and spend $1,500 on online ads",fx:{cash:-1500,cust:5,rep:-3},m:"Ads brought people in once, but the offer didn't match what they wanted, so few came back."}]},
  {topic:"Accounting",title:"The balance sheet always balances",
   card:"Assets = Liabilities + Equity. Everything a business owns (assets) was paid for either with money it owes (liabilities) or with money the owners put in (equity).",
-  q:"Your business has $10,000 in assets and $4,000 in liabilities. What is the owner's equity?",
-  a:["$14,000","$6,000","$4,000","$2,500"],c:1,
-  why:"Equity = Assets − Liabilities, so $10,000 − $4,000 = $6,000.",
-  scene:"You need a $4,000 machine to work faster. How do you pay for it?",
+  adv:"Profit is not the same as cash. Depreciation spreads an asset's cost over its useful life without using any cash.",
+  kids:[
+   {q:"Your business has $10,000 in assets and $4,000 in liabilities. What is the owner's equity?",a:["$6,000","$14,000","$4,000","$2,500"],why:"Equity = Assets − Liabilities, so $10,000 − $4,000 = $6,000."},
+   {q:"Which of these is an asset for your {noun}?",a:["Your {equip}","A loan you must pay back","Money you owe a supplier","Next month's rent bill"],why:"An asset is something the business owns that has value. The others are things you owe."},
+   {q:"You take out a bank loan. What goes up on your balance sheet?",a:["Both your cash (an asset) and your debt (a liability)","Only your equity","Nothing changes","Only your expenses"],why:"You get cash, but you also owe it back, so both sides of the equation go up."}],
+  adults:[
+   {q:"A $4,000 {equip} lasts 4 years with no salvage value. Using straight-line depreciation, what is the yearly depreciation expense?",a:["$1,000","$4,000","$500","$1,333"],why:"Straight-line: $4,000 ÷ 4 years = $1,000 per year."},
+   {q:"Your business shows a $3,000 profit this quarter, but your cash went down. What is the most likely reason?",a:["Customers haven't paid yet, or you spent cash on inventory or equipment","Profit and cash are always equal","Depreciation used up your cash","Your equity decreased"],why:"Profit counts sales when earned; cash moves when money changes hands. Depreciation doesn't use cash."},
+   {q:"Current assets are $12,000 and current liabilities are $8,000. What is the current ratio?",a:["1.5","0.67","4,000","20,000"],why:"Current ratio = current assets ÷ current liabilities = $12,000 ÷ $8,000 = 1.5."}],
+  scene:"You need a $4,000 {equip} to work faster. How do you pay for it?",
   ch:[
    {t:"Pay cash from the bank account",fx:{cash:-4000,ppc:15},m:"Cash turned into equipment, so total assets didn't change and you have no debt. But your cash cushion is thin now."},
    {t:"Take a bank loan (payments of $350 a quarter)",fx:{fixed:350,ppc:15},m:"Assets and liabilities both went up by $4,000. The loan payments now add to every quarter's costs."},
    {t:"Lease a cheaper model ($250 a quarter)",fx:{fixed:250,ppc:8},m:"Low cost up front, but the cheaper model helps less, and you never own it."}]},
  {topic:"Finance",title:"A dollar today beats a dollar tomorrow",
   card:"Money you have now can be invested to earn more, so it is worth more than the same amount later (the time value of money). To compare investments, ask how fast each one pays you back and what it returns.",
-  q:"An upgrade costs $2,000 and saves you $500 every quarter. What is the payback period?",
-  a:["2 quarters","4 quarters","8 quarters","10 quarters"],c:1,
-  why:"$2,000 ÷ $500 per quarter = 4 quarters. After that, the savings are pure profit.",
+  adv:"Present value = Future value ÷ (1 + interest rate) ^ years. A project is worth doing when its future cash, in today's dollars, beats its cost.",
+  kids:[
+   {q:"An upgrade costs $2,000 and saves you $500 every quarter. What is the payback period?",a:["4 quarters","2 quarters","8 quarters","10 quarters"],why:"$2,000 ÷ $500 per quarter = 4 quarters. After that, the savings are pure profit."},
+   {q:"Why is $100 today worth more than $100 next year?",a:["You can save or invest it now so it grows","Money gets heavier over time","Banks close every year","It isn't; they are exactly the same"],why:"Money you have now can start earning interest right away."},
+   {q:"Which is the safest place for money your business will need soon?",a:["A savings account","A risky stock tip","Lottery tickets","A loan to a stranger"],why:"Money you'll need soon should be kept where it can't disappear."}],
+  adults:[
+   {q:"You invest $2,000 and it earns $500 in profit in one year. What is the return on investment (ROI)?",a:["25%","4%","400%","2.5%"],why:"ROI = profit ÷ cost = $500 ÷ $2,000 = 25%."},
+   {q:"At a 10% yearly rate, about what is $1,000 received one year from now worth today?",a:["About $909","$1,100","$1,000","$900"],why:"Present value = $1,000 ÷ 1.10 ≈ $909."},
+   {q:"A project has a positive net present value (NPV). What does that mean?",a:["Its future cash flows, in today's dollars, are worth more than its cost","It will pay back in under one year","It has no risk","It doesn't need any financing"],why:"Positive NPV means the project creates value after accounting for the time value of money."}],
   scene:"You have some spare cash. What do you do with it?",
   ch:[
    {t:"Energy-saving upgrade: $2,000 now, saves $500 every quarter",fx:{cash:-2000,fixed:-500},m:"It pays for itself in 4 quarters. Every quarter after that, the savings are extra profit."},
@@ -184,39 +207,63 @@ const ROUNDS=[
    {t:"Put $2,000 into a risky stock tip from a friend",risky:true}]},
  {topic:"Marketing",title:"Pick who you serve",
   card:"Marketing starts with choosing a target customer, then shaping the 4 Ps for that person: Product, Price, Place and Promotion. A message aimed at everyone usually connects with no one.",
-  q:"Which of these is NOT one of the 4 Ps of marketing?",
-  a:["Price","Place","Profit","Promotion"],c:2,
-  why:"The 4 Ps are Product, Price, Place and Promotion. Profit is the result, not one of the levers.",
+  adv:"Smart marketers compare customer lifetime value (CLV) with customer acquisition cost (CAC). A healthy business earns much more from a customer than it spends to win them.",
+  kids:[
+   {q:"Which of these is NOT one of the 4 Ps of marketing?",a:["Profit","Price","Place","Promotion"],why:"The 4 Ps are Product, Price, Place and Promotion. Profit is the result, not one of the levers."},
+   {q:"What is a target customer?",a:["The specific group you build your business around","Anyone who walks by","Only your competitor's customers","The customer who spends the least"],why:"Knowing exactly who you serve helps every decision fit them."},
+   {q:"Deciding where to sell your {offer} is which of the 4 Ps?",a:["Place","Price","Promotion","Product"],why:"Place is about where and how customers can buy from you."}],
+  adults:[
+   {q:"It costs $40 in ads to win a customer who brings $200 in profit over time. What two measures does this compare?",a:["Customer acquisition cost (CAC) vs. customer lifetime value (CLV)","Gross margin vs. net margin","Fixed costs vs. variable costs","Market share vs. market size"],why:"CLV ($200) is well above CAC ($40), so this marketing pays for itself."},
+   {q:"Which is the best example of market segmentation for your {noun}?",a:["Grouping customers by shared needs, like {segment}","Selling the same thing to everyone the same way","Lowering prices across the board","Copying a competitor's ads"],why:"Segmentation groups customers by needs so you can serve one group really well."},
+   {q:"You earn $10 profit per sale. A discount cuts that to $8, and sales rise from 100 to 115. What happens to total profit?",a:["It falls from $1,000 to $920","It rises to $1,150","It stays at $1,000","It rises to $1,080"],why:"Before: 100 × $10 = $1,000. After: 115 × $8 = $920. More customers, less profit."}],
   scene:"Sales have gone flat. Where do you put your marketing effort?",
   ch:[
    {t:"20% off everything for everyone",fx:{cust:15,ppc:-18},m:"More customers came in, but each one earns you less, so profit barely moved."},
-   {t:"Pick one group to serve, like busy working parents, and shape everything for them: quick service, bundle prices, evening hours, ads where they look ($1,000)",fx:{cash:-1000,cust:22,rep:5},m:"A clear target made every P work together. Those customers felt understood and told their friends."},
+   {t:"Pick one group to serve, {segment}, and shape everything for them: what you offer, pricing, hours and ads ($1,000)",fx:{cash:-1000,cust:22,rep:5},m:"A clear target made every P work together. Those customers felt understood and told their friends."},
    {t:"Loyalty card: buy 9, get the 10th free",fx:{cust:10,ppc:-4,rep:6},m:"Regulars came back more often. A small cost for steady repeat business."}]},
  {topic:"Operations",title:"Find the bottleneck",
   card:"A process can only move as fast as its slowest step, the bottleneck. Speeding up any other step does not increase how many customers you can serve.",
-  q:"Taking an order takes 1 minute, making it takes 4 minutes, and payment takes 1 minute. Where should you add help to serve more customers?",
-  a:["Taking orders","Making the order","Payment","Add help to every step equally"],c:1,
-  why:"Making the order is the slowest step, so it limits everything else. Fix the bottleneck first.",
-  scene:"Lines are getting long at busy times. What do you change?",
+  adv:"Capacity per hour = 60 ÷ minutes at the bottleneck step. Break-even point = fixed costs ÷ profit per sale.",
+  kids:[
+   {q:"{S1} takes {t1}, {s2} takes {t2}, and {s3} takes {t3}. Where should you add help to serve more customers?",a:["{S2}","{S1}","{S3}","Add help to every step equally"],why:"{S2} is the slowest step, so it limits everything else. Fix the bottleneck first."},
+   {q:"What is a bottleneck?",a:["The slowest step, which limits everything else","The fastest step","The step with the most workers","The last step of the day"],why:"Like the narrow neck of a bottle, the slowest step controls the flow."},
+   {q:"Why can keeping too many supplies on hand be a problem?",a:["Money is tied up, and supplies can spoil or go out of date","Customers dislike full shelves","It is against the law","It makes the business too fast"],why:"Extra stock costs money to hold and can go to waste."}],
+  adults:[
+   {q:"{S1} takes {t1}, {s2} takes {t2}, and {s3} takes {t3}, with one person at each step. About how many customers can you serve per hour?",a:["{cap}","{w1}","{w3}","{wsum}"],why:"The bottleneck ({s2}, {t2}) sets the pace: 60 ÷ {n2} = {cap} customers per hour."},
+   {q:"Your fixed costs are $2,000 a quarter and each sale earns $20 after variable costs. What is your break-even point?",a:["100 sales per quarter","40 sales per quarter","2,000 sales per quarter","1,000 sales per quarter"],why:"Break-even = $2,000 ÷ $20 = 100 sales. Every sale after that is profit."},
+   {q:"Just-in-time (JIT) inventory means...",a:["Having supplies arrive right when they are needed","Buying a year of supplies at once","Paying suppliers late","Keeping extra stock of everything"],why:"JIT keeps less cash tied up in inventory, but needs reliable suppliers."}],
+  scene:"{busy} What do you change?",
   ch:[
-   {t:"Hire a second person for the slowest step ($600 a quarter)",fx:{fixed:600,cust:20,morale:5},m:"You doubled capacity at the bottleneck. Lines shrank and the team was less stressed."},
-   {t:"Buy a faster card reader for checkout ($1,200)",fx:{cash:-1200,cust:2},m:"Checkout was never the slow part, so the line barely changed."},
-   {t:"Skip the cleaning and safety checklist to go faster",fx:{cust:8,rep:-16,morale:-6},m:"It was faster for a week, until a bad review about cleanliness spread. Cutting corners is an ethics problem, not just an operations one."}]},
+   {t:"Add a second person for {s2} ($600 a quarter)",fx:{fixed:600,cust:20,morale:5},m:"You doubled capacity at the bottleneck. Wait times shrank and the team was less stressed."},
+   {t:"Buy faster tools for {s3} ($1,200)",fx:{cash:-1200,cust:2},m:"{S3} was never the slow part, so customers still waited."},
+   {t:"Skip the cleaning and safety checklist to go faster",fx:{cust:8,rep:-16,morale:-6},m:"It was faster for a week, until a bad review about safety and cleanliness spread. Cutting corners is an ethics problem, not just an operations one."}]},
  {topic:"Negotiation",title:"Know your walk-away option",
   card:"Before you negotiate, know your BATNA: your Best Alternative To a Negotiated Agreement. The better your backup option, the stronger your position at the table.",
-  q:"What does BATNA stand for?",
-  a:["Best Alternative To a Negotiated Agreement","Basic Agreement That Needs Approval","Buyer And Trader Negotiation Act","Best Average Target for New Accounts"],c:0,
-  why:"Your BATNA is what you'll do if the deal falls apart. Knowing it keeps you from accepting a bad deal.",
-  scene:"Your main supplier says prices are going up 20%. What do you do?",
+  adv:"Know three numbers: your BATNA, your walk-away price and your target. The overlap between both sides' walk-away prices is the ZOPA (zone of possible agreement).",
+  kids:[
+   {q:"What does BATNA stand for?",a:["Best Alternative To a Negotiated Agreement","Basic Agreement That Needs Approval","Buyer And Trader Negotiation Act","Best Average Target for New Accounts"],why:"Your BATNA is what you'll do if the deal falls apart. Knowing it keeps you from accepting a bad deal."},
+   {q:"Why should you get prices from other suppliers before you negotiate?",a:["So you have a good backup option","To make your supplier angry","Because it is required by law","So you can pay more"],why:"A real backup option gives you confidence to say no to a bad deal."},
+   {q:"A win-win deal is one where...",a:["Both sides get something they value","You get everything","The other side gets everything","Nobody agrees"],why:"Win-win deals last because both sides want to keep working together."}],
+  adults:[
+   {q:"Your supplier's lowest acceptable price is $8 per unit, and the most you'd pay is $11. What is the $8–$11 range called?",a:["The ZOPA (zone of possible agreement)","Your BATNA","The anchor","The margin of safety"],why:"Any deal between $8 and $11 works for both sides. That overlap is the ZOPA."},
+   {q:"Making the first offer to set the starting point of a negotiation is called...",a:["Anchoring","Mirroring","Bundling","Hedging"],why:"The first number on the table tends to pull the final deal toward it."},
+   {q:"Another supplier offers you $9.50 per unit. In talks with your current supplier, that offer is your...",a:["BATNA","Anchor","Sunk cost","Markup"],why:"It's your best alternative if this negotiation fails."}],
+  scene:"Your {supply} supplier says prices are going up 20%. What do you do?",
   ch:[
    {t:"Accept the increase",fx:{ppc:-12},m:"No conflict, but your profit on every sale shrank."},
    {t:"Get quotes from two other suppliers first, then negotiate",fx:{ppc:-2,rep:2},m:"With a real alternative in hand, you got the supplier down to a 3% increase."},
    {t:"Threaten to leave, even though you have no backup",bluff:true}]},
  {topic:"Leadership",title:"Motivation is more than money",
   card:"Pay keeps people from being unhappy, but it rarely keeps them engaged. Freedom to make decisions, chances to build skills and recognition for good work are what keep people going.",
-  q:"Which is an example of intrinsic motivation?",
-  a:["A cash bonus for hitting a goal","Enjoying getting better at a skill","Fear of being fired","Earning commission on sales"],c:1,
-  why:"Intrinsic motivation comes from the work itself, like growth and pride. The others are outside rewards or pressure.",
+  adv:"Herzberg's two-factor theory: hygiene factors like pay prevent dissatisfaction, while motivators like achievement, recognition and growth create real engagement.",
+  kids:[
+   {q:"Which is an example of intrinsic motivation?",a:["Enjoying getting better at a skill","A cash bonus for hitting a goal","Fear of being fired","Earning commission on sales"],why:"Intrinsic motivation comes from the work itself, like growth and pride. The others are outside rewards or pressure."},
+   {q:"What is a great way to show employees their work matters?",a:["Recognize good work and explain how it helps customers","Never talk to them","Only point out mistakes","Change their schedule without asking"],why:"Recognition and purpose help people care about their work."},
+   {q:"Delegating means...",a:["Giving someone responsibility for a task","Doing every task yourself","Firing an employee","Taking a vacation"],why:"Good leaders share responsibility so the team can grow."}],
+  adults:[
+   {q:"In Herzberg's two-factor theory, pay is mainly a...",a:["Hygiene factor: it prevents dissatisfaction but doesn't create lasting motivation","Motivator that creates long-term engagement","Leadership style","Measure of productivity"],why:"Fair pay stops people from being unhappy; growth and recognition make them engaged."},
+   {q:"Which leadership style involves the team in making decisions?",a:["Participative (democratic)","Autocratic","Transactional","Micromanaging"],why:"Participative leaders ask for input, which builds ownership and buy-in."},
+   {q:"Psychological safety on a team means...",a:["People can speak up and admit mistakes without fear of punishment","Nobody ever disagrees","The workplace has strong security","Managers make every decision"],why:"Teams that feel safe raise problems early, which leads to better results."}],
   scene:"Your team is burned out after a busy season. What do you do?",
   ch:[
    {t:"Give everyone a one-time $1,500 bonus",fx:{cash:-1500,morale:10},m:"Appreciated! But the boost faded once the money was spent."},
@@ -224,28 +271,43 @@ const ROUNDS=[
    {t:"Tell them to push through",fx:{morale:-22,cust:-6},m:"Two people quit, and service got worse."}]},
  {topic:"Strategy",title:"Be cheaper or be different",
   card:"A lasting edge comes from one of two places: being the low-cost option, or offering something different that customers will pay more for. A business stuck in the middle wins at neither.",
-  q:"Which of these is a differentiation strategy?",
-  a:["Always having the lowest price in town","Copying whatever competitors do","Offering something unique that customers will pay more for","Cutting every possible cost"],c:2,
-  why:"Differentiation means being different in a way customers value enough to pay for.",
-  scene:"A national chain opens right across the street. How do you respond?",
+  adv:"Porter's Five Forces (rivalry, new entrants, substitutes, buyer power and supplier power) shape how profitable an industry can be.",
+  kids:[
+   {q:"Which of these is a differentiation strategy?",a:["Offering something unique that customers will pay more for","Always having the lowest price in town","Copying whatever competitors do","Cutting every possible cost"],why:"Differentiation means being different in a way customers value enough to pay for."},
+   {q:"What does SWOT stand for?",a:["Strengths, Weaknesses, Opportunities, Threats","Sales, Wages, Orders, Taxes","Speed, Work, Offers, Time","Supply, Want, Output, Trade"],why:"A SWOT analysis looks at what's going well, what isn't, and what's happening around you."},
+   {q:"A big competitor opens nearby. Which strength can a small local business use?",a:["Personal service and knowing customers by name","Lower prices than everyone","More locations","A bigger advertising budget"],why:"Big companies struggle to copy a personal, local touch."}],
+  adults:[
+   {q:"Customers can easily meet the same need another way, like doing it themselves at home. In Porter's Five Forces, this is the...",a:["Threat of substitutes","Threat of new entrants","Bargaining power of suppliers","Rivalry among competitors"],why:"A substitute meets the same need in a different way, which limits what you can charge."},
+   {q:"A business that is neither the cheapest nor clearly different is said to be...",a:["Stuck in the middle","Vertically integrated","A market leader","Diversified"],why:"Without a cost or differentiation advantage, it's hard to win either type of customer."},
+   {q:"Which is the most sustainable competitive advantage?",a:["Something customers value that rivals can't easily copy","A one-time sale","Matching every competitor's price","A bigger logo"],why:"An advantage only lasts if competitors can't quickly copy it."}],
+  scene:"{rival} opens nearby. How do you respond?",
   ch:[
-   {t:"Price war: undercut them on everything",fx:{ppc:-25,cust:5},m:"A big chain can lose money longer than you can. Your margins took a beating."},
-   {t:"Differentiate: local, personal and custom items they can't copy ($1,000)",fx:{cash:-1000,ppc:15,rep:8,cust:5},m:"Customers who want something special stayed loyal and paid more for it."},
-   {t:"Do nothing and hope it works out",fx:{cust:-15},m:"Some customers drifted to the new shop and didn't come back."}]}
+   {t:"Price war: undercut them on everything",fx:{ppc:-25,cust:5},m:"A big company can lose money longer than you can. Your margins took a beating."},
+   {t:"Differentiate: personal service and custom {offer} they can't copy ($1,000)",fx:{cash:-1000,ppc:15,rep:8,cust:5},m:"Customers who want something special stayed loyal and paid more for it."},
+   {t:"Do nothing and hope it works out",fx:{cust:-15},m:"Some customers drifted to the new competitor and didn't come back."}]}
 ];
+const cap=(t)=>t.charAt(0).toUpperCase()+t.slice(1);
+function T(t){const k=KINDS[S?S.kind:kindKey];return String(t).replace(/\{(\w+)\}/g,(m,x)=>{
+  if(x==="noun")return k.noun;if(x==="offer")return k.offer;if(x==="equip")return k.equip;if(x==="supply")return k.supply;if(x==="rival")return k.rival;if(x==="segment")return k.segment;if(x==="busy")return k.busy;
+  const tm=k.tm,f=(v)=>String(Math.round(v*10)/10),mins=(v)=>v+(v===1?" minute":" minutes");
+  if(x==="t1"||x==="t2"||x==="t3")return mins(tm[+x[1]-1]);if(x==="n2")return String(tm[1]);
+  if(x==="cap")return f(60/tm[1]);if(x==="w1")return f(60/tm[0]);if(x==="w3")return f(60/tm[2]);if(x==="wsum")return f(60/(tm[0]+tm[1]+tm[2]));
+  const i={s1:0,s2:1,s3:2}[x.toLowerCase()];if(i!==undefined)return x[0]==="S"?cap(k.st[i]):k.st[i];return m;})}
+const shuffle=(arr)=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
-let S, kindKey="coffee", scn=null;
+let S, kindKey="coffee", scn=null, level="adults", startCash=5000;
 const $=(id)=>document.getElementById(id);
 const panel=$("panel");
 const money=(n)=>(n<0?"−$":"$")+Math.abs(Math.round(n)).toLocaleString("en-US");
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const esc=(s)=>String(s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const best=()=>{try{return +localStorage.getItem("sts-best")||0}catch(e){return 0}};
-const saveBest=(v)=>{try{if(v>best())localStorage.setItem("sts-best",v)}catch(e){}};
+const bkey=()=>"sts2-best-"+level;
+const best=()=>{try{return +localStorage.getItem(bkey())||0}catch(e){return 0}};
+const saveBest=(v)=>{try{if(v>best())localStorage.setItem(bkey(),v)}catch(e){}};
 
 function newGame(name,kind){
   const k=KINDS[kind];
-  S={name,kind,noun:k.noun,cash:5000,cust:k.cust,ppc:k.ppc,fixed:2000,rep:50,morale:60,round:0,quiz:0,over:false,startCust:k.cust,log:[]};
+  S={name,kind,noun:k.noun,level,startCash,mult:CASH[startCash].mult,qs:ROUNDS.map((r)=>{const q=r[level][Math.floor(Math.random()*r[level].length)];return {...q,order:shuffle([0,1,2,3])}}),cash:startCash,cust:k.cust,ppc:k.ppc,fixed:2000,rep:50,morale:60,round:0,quiz:0,over:false,startCust:k.cust,log:[]};
 }
 function profit(){return Math.round(S.cust*S.ppc-S.fixed)}
 function value(){return Math.max(0,Math.round(S.cash+Math.max(0,profit())*3+S.rep*30+S.morale*20+S.quiz*250))}
@@ -275,22 +337,27 @@ function drawScene(){
 function startScreen(){
   $("stats").hidden=true;S=null;scn=null;drawScene();
   const b=best();
+  const grp=(attr,obj,cur)=>Object.entries(obj).map(([k,v])=>`<button data-${attr}="${k}" aria-pressed="${String(k)===String(cur)}"><b>${v.label}${attr==="cash"?" · "+money(+k):""}</b><br><small>${v.note}</small></button>`).join("");
   panel.innerHTML=`
     <span class="tag">How to play</span>
     <h2>Run your own business for two years and learn how business works</h2>
     <ol class="rules">
-      <li>You start with <b>$5,000</b>. The game lasts <b>8 quarters</b>, and each quarter teaches one key business idea. No business background needed.</li>
-      <li>Read the concept note, then answer the quiz question. Each correct answer earns a $250 bonus (added to your final score at the end, not your cash).</li>
+      <li>Choose your business, your question level and how much money you start with. The game lasts <b>8 quarters</b>, and each quarter teaches one key business idea.</li>
+      <li>Read the concept note, then answer the quiz question. Each correct answer earns a $250 bonus (added to your final score at the end, not your cash). Questions change every time you play.</li>
       <li>Make a decision for your business. Every choice changes your cash, customers, reputation or team morale.</li>
       <li>At the end of each quarter you earn profit: customers × profit per customer, minus your fixed costs.</li>
       <li>If your cash drops below $0, you go bankrupt and the game ends.</li>
-      <li><b>Your score is your business value</b>: cash, future profits, reputation, morale and quiz points.</li>
+      <li><b>Your score is your business value</b> (cash, future profits, reputation, morale and quiz bonus), adjusted for your starting money.</li>
     </ol>
     <div class="field"><label for="bname"><b>Name your business</b></label>
       <input id="bname" maxlength="18" value="${esc(KINDS[kindKey].name)}" autocomplete="off"></div>
-    <p style="margin:0 0 8px"><b>Pick your business type</b></p>
+    <p class="pick"><b>Pick your business type</b></p>
     <div class="kinds">${Object.entries(KINDS).map(([k,v])=>`<button data-kind="${k}" aria-pressed="${k===kindKey}"><b>${v.label}</b><br><small>${v.cust} customers · ${money(v.ppc)} profit each per quarter</small></button>`).join("")}</div>
-    <p>${b?`Your best score so far: <b>${money(b)}</b>`:""}</p>
+    <p class="pick"><b>Question level</b></p>
+    <div class="kinds two">${grp("level",LEVELS,level)}</div>
+    <p class="pick"><b>Starting money</b></p>
+    <div class="kinds">${grp("cash",CASH,startCash)}</div>
+    <p>${b?`Your best ${LEVELS[level].label} score on this device: <b>${money(b)}</b>`:""}</p>
     <button class="go" id="startBtn">Open for business →</button>`;
   panel.querySelectorAll("[data-kind]").forEach((btn)=>btn.onclick=()=>{
     const inp=$("bname");const wasDefault=Object.values(KINDS).some((v)=>v.name===inp.value);
@@ -299,24 +366,27 @@ function startScreen(){
     if(wasDefault)inp.value=KINDS[kindKey].name;
     drawScene();
   });
+  panel.querySelectorAll("[data-level]").forEach((btn)=>btn.onclick=()=>{level=btn.dataset.level;panel.querySelectorAll("[data-level]").forEach((x)=>x.setAttribute("aria-pressed",x===btn));});
+  panel.querySelectorAll("[data-cash]").forEach((btn)=>btn.onclick=()=>{startCash=+btn.dataset.cash;panel.querySelectorAll("[data-cash]").forEach((x)=>x.setAttribute("aria-pressed",x===btn));});
   $("bname").oninput=drawScene;drawScene();
   $("startBtn").onclick=()=>{newGame(($("bname").value.trim()||KINDS[kindKey].name).slice(0,18),kindKey);renderStats();learn();};
 }
 
 function learn(){
   scn=S.round;drawScene();
-  const r=ROUNDS[S.round];
+  const r=ROUNDS[S.round],q=S.qs[S.round];
   panel.innerHTML=`
     <span class="tag">Quarter ${S.round+1}: ${r.topic}</span>
     <h2>${r.title}</h2>
-    <p class="note">${r.card}</p>
-    <p><b>Quick check:</b> ${r.q}</p>
-    <div class="opts" id="quiz">${r.a.map((t,i)=>`<button data-i="${i}">${t}</button>`).join("")}</div>
+    <p class="note">${T(r.card)}</p>
+    ${S.level==="adults"?`<p class="note deep"><b>Going deeper:</b> ${T(r.adv)}</p>`:""}
+    <p><b>Quick check:</b> ${T(q.q)}</p>
+    <div class="opts" id="quiz">${q.order.map((i)=>`<button data-i="${i}">${T(q.a[i])}</button>`).join("")}</div>
     <div id="qfb"></div>`;
   panel.querySelectorAll("#quiz button").forEach((b)=>b.onclick=()=>{
-    const i=+b.dataset.i,ok=i===r.c;if(ok)S.quiz++;
-    panel.querySelectorAll("#quiz button").forEach((x,j)=>{x.disabled=true;if(j===r.c)x.classList.add("right");else if(j===i)x.classList.add("wrong")});
-    $("qfb").innerHTML=`<p class="feedback ${ok?"ok":"no"}">${ok?"Correct! +$250 quiz bonus (added to your final score at the end, not your cash).":"Not quite."} ${r.why}</p><button class="go" id="toDecide">Now make your decision →</button>`;
+    const i=+b.dataset.i,ok=i===0;if(ok)S.quiz++;
+    panel.querySelectorAll("#quiz button").forEach((x)=>{const j=+x.dataset.i;x.disabled=true;if(j===0)x.classList.add("right");else if(j===i)x.classList.add("wrong")});
+    $("qfb").innerHTML=`<p class="feedback ${ok?"ok":"no"}">${ok?"Correct! +$250 quiz bonus (added to your final score at the end, not your cash).":"Not quite."} ${T(q.why)}</p><button class="go" id="toDecide">Now make your decision →</button>`;
     renderStats();$("toDecide").onclick=decide;$("toDecide").focus();
   });
 }
@@ -325,14 +395,14 @@ function decide(){
   const r=ROUNDS[S.round];
   panel.innerHTML=`
     <span class="tag">Quarter ${S.round+1}: ${r.topic}</span>
-    <h2>${r.scene.replace("{noun}",esc(S.noun))}</h2>
+    <h2>${T(r.scene)}</h2>
     <p style="color:var(--soft)">Think about the concept you just learned.</p>
-    <div class="opts">${r.ch.map((c,i)=>`<button data-i="${i}">${c.t}</button>`).join("")}</div>`;
+    <div class="opts">${r.ch.map((c,i)=>`<button data-i="${i}">${T(c.t)}</button>`).join("")}</div>`;
   panel.querySelectorAll(".opts button").forEach((b)=>b.onclick=()=>apply(r.ch[+b.dataset.i]));
 }
 
 function apply(c){
-  let fx=c.fx,m=c.m;
+  let fx=c.fx,m=T(c.m||"");
   if(c.risky){const win=Math.random()<.3;fx=win?{cash:3000}:{cash:-2000};
     m=win?"Lucky! It doubled and then some. But a 70% chance of losing it all was a gamble, not an investment.":"The stock crashed and the $2,000 is gone. High risk with no research is gambling, not investing."}
   if(c.bluff){const win=Math.random()<.4;fx=win?{ppc:0}:{ppc:-20,cust:-5};
@@ -366,7 +436,7 @@ function apply(c){
 
 function finish(){
   scn="end";drawScene();
-  const v=S.over?0:value();saveBest(v);
+  const base=S.over?0:value(),v=Math.round(base*S.mult);saveBest(v);
   const grade=S.over?["Bankrupt","Your cash ran out. Every business needs a cash cushion, even a profitable one."]:
     v>=30000?["Unicorn founder","You used the concepts like a pro. Investors are calling."]:
     v>=20000?["Solid business","A healthy, growing business with room to sharpen a few decisions."]:
@@ -383,10 +453,13 @@ function finish(){
       <tr><td>Reputation (${S.rep} × $30)</td><td>${money(S.rep*30)}</td></tr>
       <tr><td>Team morale (${S.morale} × $20)</td><td>${money(S.morale*20)}</td></tr>
       <tr><td>Quiz knowledge (${S.quiz}/8 × $250)</td><td>${money(S.quiz*250)}</td></tr>
-      <tr><td>Business value (your score)</td><td>${money(v)}</td></tr></table>`}
+      <tr><td>Business value</td><td>${money(base)}</td></tr>
+      <tr><td>Starting money adjustment (${CASH[S.startCash].label} ×${S.mult})</td><td>${money(v-base)}</td></tr>
+      <tr><td>Final score</td><td>${money(v)}</td></tr></table>`}
+    <p style="color:var(--soft)">${KINDS[S.kind].label} · ${LEVELS[S.level].label} questions · ${CASH[S.startCash].label} start (${money(S.startCash)})</p>
     <p><b>Concepts you used:</b></p>
     <ul class="recap">${ROUNDS.slice(0,S.round).map((r)=>`<li><b>${r.topic}:</b> ${r.title}</li>`).join("")}</ul>
-    <p>Best score on this device: <b>${money(best())}</b></p>
+    <p>Best ${LEVELS[S.level].label} score on this device: <b>${money(best())}</b></p>
     <button class="go" id="again">Play again →</button>`;
   $("again").onclick=startScreen;
 }
